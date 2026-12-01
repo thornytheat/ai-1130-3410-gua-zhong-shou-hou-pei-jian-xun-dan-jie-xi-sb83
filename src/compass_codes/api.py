@@ -8,6 +8,8 @@ from .comparison import compare
 from .documents import DocumentError, read_scenario
 from .receipt import verify
 from .workflow import STAGES, WorkflowError, probe, run
+from .callback_review import service as callback_review
+from .callback_review.contracts import StageInputError as ReviewInputError
 
 app = FastAPI(title="挂钟售后配件询单解析", version="1.0.0")
 
@@ -15,6 +17,19 @@ app = FastAPI(title="挂钟售后配件询单解析", version="1.0.0")
 class Amendment(BaseModel):
     original: dict[str, JsonValue]
     amendment: dict[str, JsonValue]
+
+
+class ReviewReply(BaseModel):
+    sheet_id: str
+    answer: dict[str, JsonValue]
+
+
+@app.exception_handler(ReviewInputError)
+async def report_review_error(_, error):
+    return JSONResponse(
+        status_code=404 if error.code == "SHEET_UNKNOWN" else 422,
+        content={"detail": {"code": error.code, "stage": error.stage, "fields": error.fields}},
+    )
 
 
 @app.exception_handler(WorkflowError)
@@ -75,3 +90,22 @@ for stage, service in STAGES.items():
     app.add_api_route(
         f"/api/{stage}/inspect", read_stage(stage), methods=["POST"], tags=[stage]
     )
+
+
+app.add_api_route(
+    "/api/callback_review/schema",
+    callback_review.schema,
+    methods=["GET"],
+    tags=["callback_review"],
+)
+app.add_api_route(
+    "/api/callback_review/open",
+    callback_review.open_review,
+    methods=["POST"],
+    tags=["callback_review"],
+)
+
+
+@app.post("/api/callback_review/answer", tags=["callback_review"])
+def answer_review(reply: ReviewReply):
+    return callback_review.reply(reply.sheet_id, reply.answer)

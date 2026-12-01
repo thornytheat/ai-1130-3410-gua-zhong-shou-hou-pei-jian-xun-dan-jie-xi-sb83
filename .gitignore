@@ -31,3 +31,4 @@ venv/
 target/
 *.o
 *.obj
+.compass_review_sheets.json

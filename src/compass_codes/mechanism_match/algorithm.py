@@ -1,10 +1,27 @@
 from .contracts import MechanismMatch
 
 
+def within_tolerance(item_axis_um, axis_um, tolerance_um, exact_axis_um=None):
+    """按精确轴径判定容差；没有精确值时回退到量化整数轴径。
+
+    量化采用 ROUND_CEILING，整数误差可能因舍入缩小。只要精确长度越界，
+    就不能凭舍入后的整数误差签发取件单。
+    """
+    if exact_axis_um is not None:
+        return abs(item_axis_um - exact_axis_um) <= tolerance_um
+    return abs(item_axis_um - axis_um) <= tolerance_um
+
+
 def calculate(request: MechanismMatch) -> dict:
     axis_um = request.axis_um
+    exact_axis_um = request.exact_axis_um
     model_tags = request.model_tags
     mounts = request.mounts
+    denied = set(
+        request.negated_mounts
+        if isinstance(request.negated_mounts, list)
+        else request.negated_mounts.keys()
+    )
     brand_state = request.brand_state
     families = request.families
     catalog = request.catalog
@@ -17,7 +34,10 @@ def calculate(request: MechanismMatch) -> dict:
     )
     candidates, mismatch = [], []
     for item in catalog:
-        if not ready:
+        # 留言里明确否认的安装方式，在任何情形下都不得进入备件范围。
+        if item["mount"] in denied:
+            reason = "denied-mount"
+        elif not ready:
             reason = "need-customer-details"
         elif (item["code"], item["family"], item["mount"]) != (
             model_tags[0],
@@ -25,7 +45,9 @@ def calculate(request: MechanismMatch) -> dict:
             mounts[0],
         ):
             reason = "incompatible-movement"
-        elif abs(item["axis_um"] - axis_um) > tolerance_um:
+        elif not within_tolerance(
+            item["axis_um"], axis_um, tolerance_um, exact_axis_um
+        ):
             reason = "shaft-tolerance"
         else:
             candidates.append(
@@ -61,6 +83,11 @@ def make_mechanism_match_receipt(request: MechanismMatch, output: dict) -> dict:
             r["reference"]
             for r in output["mismatch"]
             if r["reason"] == "shaft-tolerance"
+        ],
+        "denied_mount_parts": [
+            r["reference"]
+            for r in output["mismatch"]
+            if r["reason"] == "denied-mount"
         ],
         "closest_shaft_error": min(
             (r["error_um"] for r in output["candidates"]), default=None

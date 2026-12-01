@@ -17,7 +17,7 @@ def test_service_routes_expose_every_business_contract(client):
         schema = response.json()
         assert schema["stage"] == stage
         assert schema["required"]
-        assert set(schema["required"]) == schema["fields"].keys()
+        assert set(schema["required"]) <= set(schema["fields"].keys())
 
 
 @pytest.mark.parametrize("stage", STAGES)

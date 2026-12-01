@@ -114,4 +114,7 @@ def test_result_edits_do_not_contaminate_a_second_review(inputs):
     prior["data"].clear()
     prior["observations"].clear()
     assert inspect(inputs) == expected
-    assert set(expected["inputs"]) == inputs.keys()
+    assert set(expected["inputs"]) <= set(inputs) | {
+        "exact_axis_um",
+        "negated_mounts",
+    }

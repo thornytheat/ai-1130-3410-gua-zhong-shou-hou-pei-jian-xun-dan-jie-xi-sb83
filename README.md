@@ -23,4 +23,6 @@ CLI 的 `--input` 支持 JSON 文件与标准输入 `-`。`--stop-at` 可以在�
 
 运行 `compare <原单据路径> <修订单据路径>` 可以得到变更阶段和业务交接动作。HTTP 可将两份单据作为 `original` 和 `amendment` 提交给 `/api/compare`。
 
+留言线索不全时走回访核验单：`POST /api/callback_review/open` 开单，`POST /api/callback_review/answer` 登记客户答复（每次仅一项）。CLI 对应 `review --input <单据>` 与 `review --answer-sheet <单号> --mount <hanger|screw|clip>`，登记状态默认落在 `.compass_review_sheets.json`（可用 `REVIEW_STORE_PATH` 覆盖）。
+
 [业务规格](docs/SPEC.md)

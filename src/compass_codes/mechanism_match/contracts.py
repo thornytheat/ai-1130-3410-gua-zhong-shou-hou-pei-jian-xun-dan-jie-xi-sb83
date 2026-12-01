@@ -4,6 +4,7 @@ from typing import Self
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     StrictInt,
     StrictStr,
     ValidationError,
@@ -36,6 +37,13 @@ class MechanismMatch(BaseModel):
     families: list[StrictStr]
     catalog: list[CatalogValueItem]
     tolerance_um: StrictInt
+    # 量化前的精确轴径（微米）；缺省时按整数轴径判定，保持旧单据可重放。
+    exact_axis_um: float | int | None = Field(default=None)
+    # 留言中明确否认的安装方式，对应备件一律不得进入候选范围。
+    # 流水线传入 movement_mentions 的 {mount: offsets} 映射；独立调用可传名称列表。
+    negated_mounts: list[StrictStr] | dict[StrictStr, list[StrictInt]] = Field(
+        default_factory=list
+    )
 
     @model_validator(mode="after")
     def check_document(self) -> Self:
