@@ -1,0 +1,42 @@
+{
+  "note": "JUN #016 axis 3.5mm hanger",
+  "aliases": [
+    {
+      "word": "jun",
+      "family": "Junghans"
+    },
+    {
+      "word": "jg",
+      "family": "Junghans"
+    },
+    {
+      "word": "hermle",
+      "family": "Hermle"
+    }
+  ],
+  "catalog": [
+    {
+      "reference": "Q16-H",
+      "code": "016",
+      "family": "Junghans",
+      "axis_um": 3500,
+      "mount": "hanger"
+    },
+    {
+      "reference": "Q16-S",
+      "code": "016",
+      "family": "Junghans",
+      "axis_um": 3500,
+      "mount": "screw"
+    },
+    {
+      "reference": "H16-H",
+      "code": "16",
+      "family": "Hermle",
+      "axis_um": 3500,
+      "mount": "hanger"
+    }
+  ],
+  "tolerance_um": 50,
+  "counter": "north-repairs"
+}
